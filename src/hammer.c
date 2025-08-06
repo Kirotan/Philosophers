@@ -1,0 +1,26 @@
+#include "philo.h"
+
+void	ft_hammer(t_philo *philo)
+{
+	philo->data->dead = -1;
+	usleep((philo->data->time_to_die - philo->time_since_last_meal));
+	pthread_mutex_unlock(philo->data->is_it_dead);
+	ft_display(philo, DIE);
+}
+
+int	guardian_of_the_dead(t_philo *philo)
+{
+	if (pthread_mutex_lock(philo->data->is_it_dead) == -1)
+	{
+		check_if(ERROR_THREAD);
+		pthread_mutex_unlock(philo->data->is_it_dead);
+		return (1);
+	}
+	if (philo->data->dead == -1)
+	{
+		pthread_mutex_unlock(philo->data->is_it_dead);
+		return (1);
+	}
+	pthread_mutex_unlock(philo->data->is_it_dead);
+	return (0);
+}
